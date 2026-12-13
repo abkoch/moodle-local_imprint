@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_imprint/feedback
+
+    Plausibility hints below a content field.
+
+    Context variables required for this template:
+    * issues - List of hints with level and message
+    * live - Whether the hints refer to unsaved input
+
+    Example context (json):
+    {
+        "field": "publisher",
+        "icon": "warning",
+        "isok": false,
+        "hasissues": true,
+        "issues": [
+            {"level": "warning", "icon": "warning", "iswarning": true, "message": "Die Anschrift scheint unvollständig zu sein: Postleitzahl und Ort wurden nicht erkannt."}
+        ]
+    }
+}}
+{{#hasissues}}
+<ul class="local-imprint-feedback__list">
+    {{#issues}}
+    <li class="local-imprint-feedback__item local-imprint-feedback__item--{{level}}">
+        {{> local_imprint/icon }}
+        <span>{{message}}</span>
+    </li>
+    {{/issues}}
+</ul>
+{{/hasissues}}
+{{^hasissues}}
+{{#isok}}
+<div class="local-imprint-feedback__item local-imprint-feedback__item--ok">
+    {{> local_imprint/icon }}
+    <span>{{statetext}}</span>
+</div>
+{{/isok}}
+{{/hasissues}}
+{{#live}}
+<div class="local-imprint-feedback__live">{{#str}}livecheck, local_imprint{{/str}}</div>
+{{/live}}

@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_imprint/status_panel
+
+    Status panel on the overview tab: status and legend.
+
+    Context variables required for this template:
+    * heading - Panel heading
+    * all variables of local_imprint/status
+
+    Example context (json):
+    {
+        "heading": "Status",
+        "status": "complete",
+        "icon": "ok",
+        "iscomplete": true,
+        "title": "Alle notwendigen Angaben sind ausgefüllt",
+        "summary": "Die automatische Prüfung hat keine Auffälligkeiten gefunden.",
+        "fields": []
+    }
+}}
+<section class="local-imprint-panel local-imprint-status" aria-labelledby="local-imprint-status-heading">
+    <h3 class="local-imprint-panel__heading" id="local-imprint-status-heading">{{heading}}</h3>
+    <div data-local-imprint-status aria-live="polite">
+        {{> local_imprint/status }}
+    </div>
+    <p class="local-imprint-status__legend">{{#str}}requiredlegend, local_imprint{{/str}}</p>
+</section>

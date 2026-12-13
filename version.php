@@ -18,14 +18,15 @@
  * Plugin version and other meta-data are defined here.
  *
  * @package     local_imprint
- * @copyright   2023-24 Andreas Koch
+ * @copyright   2023-26 Andreas Koch
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_imprint';
-$plugin->release = '1.0.4';
-$plugin->version = 2024112900;
-$plugin->requires = 2024042200;
-$plugin->maturity = MATURITY_STABLE;
+$plugin->release   = '2.0.0';
+$plugin->version   = 2026121301;
+$plugin->requires  = 2024100700;   // Moodle 4.5.
+$plugin->supported = [405, 503];   // Moodle 4.5 up to and including 5.3.
+$plugin->maturity  = MATURITY_STABLE;

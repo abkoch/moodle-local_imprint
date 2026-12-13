@@ -1,5 +1,5 @@
 <?php
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,15 +12,14 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Hook callbacks for local_imprint
+ * Hook callbacks for local_imprint.
  *
- * @package   local_imprint
- * @author    Andreas Koch
- * @copyright 2024 Andreas Koch
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package     local_imprint
+ * @copyright   2023-26 Andreas Koch
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -28,7 +27,12 @@ defined('MOODLE_INTERNAL') || die();
 $callbacks = [
     [
         'hook' => \core\hook\output\before_footer_html_generation::class,
-        'callback' => '\local_imprint\hook_callbacks::before_footer_html_generation',
+        'callback' => [\local_imprint\hook_callbacks::class, 'before_footer_html_generation'],
+        'priority' => 0,
+    ],
+    [
+        'hook' => \core\hook\output\before_standard_head_html_generation::class,
+        'callback' => [\local_imprint\hook_callbacks::class, 'before_standard_head_html_generation'],
         'priority' => 0,
     ],
 ];
