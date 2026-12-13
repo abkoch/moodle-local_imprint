@@ -1,5 +1,5 @@
 <?php
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,30 +12,37 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace local_imprint;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once(__DIR__ . '/../lib.php');
+use core\hook\output\before_footer_html_generation;
+use core\hook\output\before_standard_head_html_generation;
+use local_imprint\output\imprint;
 
 /**
- * Hook callbacks for local_imprint
+ * Hook callbacks for local_imprint.
  *
- * @package   local_imprint
- * @author    Andreas Koch
- * @copyright 2024 Andreas Koch
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package     local_imprint
+ * @copyright   2023-26 Andreas Koch
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class hook_callbacks {
+    /**
+     * Adds the imprint before the page footer.
+     *
+     * @param before_footer_html_generation $hook
+     */
+    public static function before_footer_html_generation(before_footer_html_generation $hook): void {
+        $hook->add_html(imprint::render_for_page($hook->renderer, $hook->renderer->get_page()));
+    }
 
     /**
-     * Runs before HTTP footers.
+     * Adds the additional CSS to the page head.
      *
-     * @param \core\hook\output\before_footer_html_generation $hook
+     * @param before_standard_head_html_generation $hook
      */
-    public static function before_footer_html_generation(\core\hook\output\before_footer_html_generation $hook): void {
-        local_imprint_show_imprint();
+    public static function before_standard_head_html_generation(before_standard_head_html_generation $hook): void {
+        $hook->add_html(imprint::custom_css_html($hook->renderer->get_page()));
     }
 }

@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_imprint/imprint
+
+    The imprint shown on every page (and as preview on the settings page).
+
+    Classes required for JS:
+    * none (data attributes are used)
+
+    Context variables required for this template:
+    * uniqid - Unique element id
+    * position - fixed or inline
+    * visibility - always, collapsible or hover
+    * collapsible - Whether the details can be collapsed
+    * preview - Whether this is the admin preview
+    * links - Links to the full imprint and the privacy policy
+    * details - Publisher, responsible person and data protection officer
+
+    Example context (json):
+    {
+        "uniqid": "local-imprint-1",
+        "position": "inline",
+        "visibility": "collapsible",
+        "collapsible": true,
+        "preview": true,
+        "haslinks": true,
+        "links": [
+            {"url": "https://www.example.org/impressum", "text": "Impressum", "newwindow": true},
+            {"url": "https://www.example.org/datenschutz", "text": "Datenschutz", "newwindow": true}
+        ],
+        "hasdetails": true,
+        "details": [
+            {"field": "publisher", "label": "Herausgeber", "value": "Musterschule, Schulstraße 1, 12345 Musterstadt"}
+        ]
+    }
+}}
+<div id="{{uniqid}}" class="local-imprint local-imprint--pos-{{position}} local-imprint--vis-{{visibility}}{{#preview}} local-imprint--preview{{/preview}}"
+     role="region" aria-label="{{#str}}regionlabel, local_imprint{{/str}}"
+     data-region="local-imprint" data-position="{{position}}" data-visibility="{{visibility}}">
+    <div class="local-imprint__inner">
+        {{#haslinks}}
+        <ul class="local-imprint__links">
+            {{#links}}
+            <li><a href="{{url}}"{{#newwindow}} target="_blank" rel="noopener"{{/newwindow}}>{{text}}{{#newwindow}}<span class="local-imprint__sr"> ({{#str}}opensinnewwindow, local_imprint{{/str}})</span>{{/newwindow}}</a></li>
+            {{/links}}
+        </ul>
+        {{/haslinks}}
+        {{#hasdetails}}
+        {{#collapsible}}
+        <button type="button" class="local-imprint__toggle" data-action="local-imprint-toggle"
+                aria-expanded="true" aria-controls="{{uniqid}}-details" hidden>
+            <span class="local-imprint__toggle-show">{{#str}}showdetails, local_imprint{{/str}}</span>
+            <span class="local-imprint__toggle-hide">{{#str}}hidedetails, local_imprint{{/str}}</span>
+            <svg class="local-imprint__chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        {{/collapsible}}
+        <dl class="local-imprint__details" id="{{uniqid}}-details">
+            {{#details}}
+            <div class="local-imprint__item local-imprint__item--{{field}}">
+                <dt>{{label}}</dt>
+                <dd>{{{value}}}</dd>
+            </div>
+            {{/details}}
+        </dl>
+        {{/hasdetails}}
+    </div>
+</div>

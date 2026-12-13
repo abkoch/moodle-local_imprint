@@ -1,0 +1,890 @@
+/**
+ * Styles for local_imprint.
+ *
+ * Theme independent: uses Bootstrap CSS variables where available (Moodle 5.x) and falls back to
+ * neutral values (Moodle 4.4/4.5). Admins can customise the look via the --local-imprint-* variables.
+ *
+ * @package     local_imprint
+ * @copyright   2023-26 Andreas Koch
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* ------------------------------------------------------------------------------------------------
+ * The imprint.
+ * --------------------------------------------------------------------------------------------- */
+
+.local-imprint {
+    --local-imprint-bg: var(--bs-body-bg, #fff);
+    --local-imprint-color: var(--bs-secondary-color, #6a737b);
+    --local-imprint-label-color: var(--bs-emphasis-color, #1d2125);
+    --local-imprint-link-color: var(--bs-link-color, #0f6cbf);
+    --local-imprint-border-color: var(--bs-border-color, #dee2e6);
+    --local-imprint-font-size: 0.8125rem;
+    --local-imprint-max-width: 1400px;
+    --local-imprint-padding-y: 0.5rem;
+    --local-imprint-padding-x: 1rem;
+    --local-imprint-z-index: 990;
+    --local-imprint-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+
+    box-sizing: border-box;
+    color: var(--local-imprint-color);
+    font-size: var(--local-imprint-font-size);
+    line-height: 1.45;
+    text-align: start;
+}
+
+.local-imprint *,
+.local-imprint *::before,
+.local-imprint *::after {
+    box-sizing: inherit;
+}
+
+.local-imprint__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    max-width: var(--local-imprint-max-width);
+    margin: 0 auto;
+    padding: var(--local-imprint-padding-y) var(--local-imprint-padding-x);
+}
+
+/* Links: always visible. */
+.local-imprint__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+}
+
+.local-imprint__links a,
+.local-imprint__details a {
+    color: var(--local-imprint-link-color);
+    text-decoration: none;
+    text-underline-offset: 0.15em;
+}
+
+.local-imprint__links a:hover,
+.local-imprint__links a:focus,
+.local-imprint__details a:hover,
+.local-imprint__details a:focus {
+    text-decoration: underline;
+}
+
+.local-imprint a:focus-visible,
+.local-imprint__toggle:focus-visible {
+    outline: 2px solid var(--local-imprint-link-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Details: label: value pairs that wrap nicely. */
+.local-imprint__details {
+    display: flex;
+    flex: 1 1 24rem;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+    margin: 0;
+    min-width: 0;
+}
+
+.local-imprint__item {
+    display: inline;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.local-imprint__item dt,
+.local-imprint__item dd {
+    display: inline;
+    margin: 0;
+    font-weight: normal;
+}
+
+.local-imprint__item dt {
+    color: var(--local-imprint-label-color);
+}
+
+.local-imprint__item dt::after {
+    content: ": ";
+}
+
+/* Toggle button (collapsible and touch fallback for hover). */
+.local-imprint__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0 0 0 auto;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--local-imprint-border-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--local-imprint-color);
+    font: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.local-imprint__toggle[hidden] {
+    display: none;
+}
+
+.local-imprint__toggle:hover {
+    color: var(--local-imprint-label-color);
+    border-color: currentColor;
+}
+
+.local-imprint__chevron {
+    transition: transform 0.2s ease;
+}
+
+.local-imprint__toggle[aria-expanded="false"] .local-imprint__chevron {
+    transform: rotate(180deg);
+}
+
+.local-imprint__toggle[aria-expanded="true"] .local-imprint__toggle-show,
+.local-imprint__toggle[aria-expanded="false"] .local-imprint__toggle-hide {
+    display: none;
+}
+
+/* Collapsed state: only the links remain. */
+.local-imprint.is-collapsed .local-imprint__details {
+    display: none;
+}
+
+/* The toggle sits next to the links; the details start in a new row. */
+.local-imprint--vis-collapsible .local-imprint__details,
+.local-imprint--vis-hover .local-imprint__details {
+    flex-basis: 100%;
+    order: 3;
+}
+
+/* Automatic show/hide on hover or keyboard focus (devices with a mouse). */
+@media (hover: hover) and (pointer: fine) {
+    .local-imprint--vis-hover .local-imprint__toggle {
+        display: none;
+    }
+
+    .local-imprint--vis-hover.is-collapsed:hover .local-imprint__details,
+    .local-imprint--vis-hover.is-collapsed:focus-within .local-imprint__details {
+        display: flex;
+    }
+
+    .local-imprint--vis-hover.is-collapsed .local-imprint__inner::after {
+        content: "\2026";
+        margin-left: auto;
+        opacity: 0.6;
+    }
+
+    .local-imprint--vis-hover.is-collapsed:hover .local-imprint__inner::after,
+    .local-imprint--vis-hover.is-collapsed:focus-within .local-imprint__inner::after {
+        content: none;
+    }
+}
+
+/* Screen reader only text (independent of sr-only / visually-hidden of the Bootstrap version). */
+.local-imprint__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Position: integrated in the content area.
+ * --------------------------------------------------------------------------------------------- */
+
+.local-imprint--pos-inline {
+    clear: both;
+    margin: 2.5rem 0 1rem;
+    border-top: 1px solid var(--local-imprint-border-color);
+}
+
+.local-imprint--pos-inline .local-imprint__inner {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* In the (narrower) content area the links come first and the details below them. */
+.local-imprint--pos-inline .local-imprint__details {
+    flex-basis: 100%;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Position: fixed at the bottom of the window.
+ * --------------------------------------------------------------------------------------------- */
+
+.local-imprint--pos-fixed {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--local-imprint-z-index);
+    background: var(--local-imprint-bg);
+    border-top: 1px solid var(--local-imprint-border-color);
+    box-shadow: var(--local-imprint-shadow);
+}
+
+/* Keep the content clear of the home indicator on phones without a home button. */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+    .local-imprint--pos-fixed .local-imprint__inner {
+        padding-bottom: calc(var(--local-imprint-padding-y) + env(safe-area-inset-bottom));
+    }
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .local-imprint--pos-fixed {
+        background: color-mix(in srgb, var(--local-imprint-bg) 92%, transparent);
+        -webkit-backdrop-filter: saturate(1.4) blur(8px);
+        backdrop-filter: saturate(1.4) blur(8px);
+    }
+}
+
+/* Reserve space at the end of the page so that nothing is covered (height is measured by JS,
+   the fallback is used without JS). Not when Moodle shows its own sticky footer. */
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) {
+    height: auto;
+    min-height: 100%;
+    padding-bottom: var(--local-imprint-height, 3.5rem);
+}
+
+/* Most themes give #page-wrapper a fixed height of 100% and let the page overflow it. Then the
+   space reserved above would end up in the middle of the page, so the wrapper grows instead. */
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) #page-wrapper {
+    height: auto;
+    min-height: calc(100vh - var(--local-imprint-height, 3.5rem));
+}
+
+/* Moodle's floating buttons (help, communication, maintenance) move up above the bar. */
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) .btn-footer-popover,
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) .btn-footer-communication,
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) .popover-process-monitor,
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) .maintenancewarning,
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) #back-to-top,
+body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) .back-to-top {
+    translate: 0 calc(-1 * var(--local-imprint-height, 3.5rem));
+}
+
+/* Anchored drawers (Boost 5.x) end above the bar. */
+html:has(body:not(.hasstickyfooter) .local-imprint--pos-fixed) {
+    --sticky-footer-total-height: var(--local-imprint-height, 3.5rem);
+}
+
+/* When Moodle shows its own sticky footer (e.g. gradebook, bulk editing), the imprint does not
+   compete with it for the bottom edge and is shown at the end of the page instead. */
+body.hasstickyfooter .local-imprint--pos-fixed {
+    position: static;
+    box-shadow: none;
+}
+
+/* Hover mode: the details open as an overlay above the bar so that the page does not jump. */
+@media (hover: hover) and (pointer: fine) {
+    .local-imprint--pos-fixed.local-imprint--vis-hover.is-collapsed:is(:hover, :focus-within) .local-imprint__details {
+        --local-imprint-centred: calc((100% - var(--local-imprint-max-width)) / 2 + var(--local-imprint-padding-x));
+        --local-imprint-side-padding: max(var(--local-imprint-padding-x), var(--local-imprint-centred));
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        padding-left: var(--local-imprint-side-padding);
+        padding-right: var(--local-imprint-side-padding);
+        background: var(--local-imprint-bg);
+        border-top: 1px solid var(--local-imprint-border-color);
+        box-shadow: var(--local-imprint-shadow);
+    }
+}
+
+/* Small screens: "always show" would permanently take a large part of the screen, so the bar is
+   shown at the end of the page instead. Collapsible bars stay fixed in their slim form. */
+@media (max-width: 767.98px) {
+    .local-imprint__inner {
+        gap: 0.25rem 1rem;
+    }
+
+    .local-imprint__details {
+        flex-direction: column;
+        flex-basis: 100%;
+    }
+
+    .local-imprint--pos-fixed.local-imprint--vis-always {
+        position: static;
+        box-shadow: none;
+    }
+
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) {
+        padding-bottom: 0;
+    }
+
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) #page-wrapper {
+        min-height: 100vh;
+    }
+
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) .btn-footer-popover,
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) .btn-footer-communication,
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) .popover-process-monitor,
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) .maintenancewarning,
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) #back-to-top,
+    body:has(.local-imprint--pos-fixed.local-imprint--vis-always) .back-to-top {
+        translate: none;
+    }
+
+    html:has(.local-imprint--pos-fixed.local-imprint--vis-always) {
+        /* stylelint-disable-next-line length-zero-no-unit */
+        --sticky-footer-total-height: 0px;
+    }
+
+    /* Expanded details of a fixed bar can be scrolled on very small screens. */
+    .local-imprint--pos-fixed:not(.local-imprint--vis-always) .local-imprint__details {
+        max-height: 50vh;
+        overflow-y: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-imprint__chevron {
+        transition: none;
+    }
+}
+
+@media print {
+    .local-imprint.local-imprint--pos-fixed {
+        position: static;
+        box-shadow: none;
+        background: none;
+    }
+
+    .local-imprint.is-collapsed .local-imprint__details {
+        display: flex;
+    }
+
+    .local-imprint .local-imprint__toggle:not([hidden]) {
+        display: none;
+    }
+
+    body:has(.local-imprint--pos-fixed):not(.hasstickyfooter) {
+        padding-bottom: 0;
+    }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Settings page.
+ * --------------------------------------------------------------------------------------------- */
+
+.local-imprint-admin {
+    --local-imprint-ok: var(--bs-success, #357a32);
+    --local-imprint-warning: #b35900;
+    --local-imprint-error: var(--bs-danger, #ca3120);
+    --local-imprint-info: var(--bs-info, #008196);
+    --local-imprint-muted: var(--bs-secondary-color, #6a737b);
+    --local-imprint-panel-border: var(--bs-border-color, #dee2e6);
+}
+
+/* Toggle switch. */
+.local-imprint-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2rem;
+}
+
+.local-imprint-switch__input {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 1.625rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: #a1a8ae;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.local-imprint-switch__input::before {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.local-imprint-switch__input:checked {
+    background-color: var(--local-imprint-ok);
+}
+
+.local-imprint-switch__input:checked::before {
+    transform: translateX(1.375rem);
+}
+
+.local-imprint-switch__input:focus-visible {
+    outline: 3px solid var(--bs-link-color, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.local-imprint-switch__input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.local-imprint-switch__label {
+    margin: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.local-imprint-switch__input:checked + .local-imprint-switch__label .local-imprint-switch__off,
+.local-imprint-switch__input:not(:checked) + .local-imprint-switch__label .local-imprint-switch__on {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-imprint-switch__input,
+    .local-imprint-switch__input::before {
+        transition: none;
+    }
+}
+
+/* Panels on the overview tab. */
+.local-imprint-panel {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--local-imprint-panel-border);
+    border-radius: 0.5rem;
+}
+
+.local-imprint-panel__heading {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+}
+
+.local-imprint-panel__desc {
+    color: var(--local-imprint-muted);
+}
+
+.local-imprint-previewpanel__frame {
+    padding: 0 1rem;
+    border: 1px dashed var(--local-imprint-panel-border);
+    border-radius: 0.375rem;
+}
+
+.local-imprint-previewpanel__frame .local-imprint--preview {
+    margin: 0;
+    border-top: 0;
+}
+
+/* Status icons (text glyphs, independent of the icon font of the Moodle version). */
+.local-imprint-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--local-imprint-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.local-imprint-icon::before {
+    content: "\2013";
+}
+
+.local-imprint-icon--ok {
+    background: var(--local-imprint-ok);
+}
+
+.local-imprint-icon--ok::before {
+    content: "\2713";
+}
+
+.local-imprint-icon--warning {
+    background: var(--local-imprint-warning);
+}
+
+.local-imprint-icon--warning::before {
+    content: "!";
+}
+
+.local-imprint-icon--error {
+    background: var(--local-imprint-error);
+}
+
+.local-imprint-icon--error::before {
+    content: "\2715";
+}
+
+.local-imprint-icon--info {
+    background: var(--local-imprint-info);
+}
+
+.local-imprint-icon--info::before {
+    content: "i";
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+}
+
+/* Status. */
+.local-imprint-status__summary {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.875rem 1rem;
+    border-radius: 0.375rem;
+    border-left: 4px solid var(--local-imprint-muted);
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.local-imprint-status__summary .local-imprint-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1rem;
+}
+
+.local-imprint-status__summary--complete {
+    border-left-color: var(--local-imprint-ok);
+}
+
+.local-imprint-status__summary--check {
+    border-left-color: var(--local-imprint-warning);
+}
+
+.local-imprint-status__summary--incomplete {
+    border-left-color: var(--local-imprint-error);
+}
+
+.local-imprint-status__title {
+    font-weight: 600;
+    font-size: 1.0625rem;
+}
+
+.local-imprint-status__fields {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-imprint-status__field {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--local-imprint-panel-border);
+}
+
+.local-imprint-status__field:last-child {
+    border-bottom: 0;
+}
+
+.local-imprint-status__fieldbody {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.local-imprint-status__label {
+    font-weight: 600;
+}
+
+.local-imprint-status__required {
+    color: var(--local-imprint-error);
+    margin-left: 0.125rem;
+}
+
+.local-imprint-status__state {
+    margin-left: 0.5rem;
+    color: var(--local-imprint-muted);
+    font-size: 0.875rem;
+}
+
+.local-imprint-status__state::before {
+    content: "\2013\00a0";
+}
+
+.local-imprint-status__issues {
+    margin: 0.25rem 0 0;
+    padding-left: 1.125rem;
+    font-size: 0.875rem;
+}
+
+.local-imprint-status__issue--error {
+    color: var(--local-imprint-error);
+}
+
+.local-imprint-status__issue--info {
+    color: var(--local-imprint-muted);
+}
+
+.local-imprint-status__legend {
+    margin: 0.75rem 0 1rem;
+    color: var(--local-imprint-muted);
+    font-size: 0.875rem;
+}
+
+.local-imprint-disclaimer {
+    margin-bottom: 0;
+}
+
+/* Feedback below the content fields. */
+.local-imprint-feedback {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.local-imprint-feedback:empty {
+    display: none;
+}
+
+.local-imprint-feedback__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-imprint-feedback__item {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.125rem 0;
+}
+
+.local-imprint-feedback__item .local-imprint-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.0625rem;
+    font-size: 0.6875rem;
+}
+
+.local-imprint-feedback__item--error {
+    color: var(--local-imprint-error);
+}
+
+.local-imprint-feedback__item--warning {
+    color: var(--local-imprint-warning);
+}
+
+.local-imprint-feedback__item--info {
+    color: var(--local-imprint-muted);
+}
+
+.local-imprint-feedback__item--ok {
+    color: var(--local-imprint-ok);
+}
+
+.local-imprint-feedback__live {
+    margin-top: 0.25rem;
+    color: var(--local-imprint-muted);
+    font-size: 0.75rem;
+    font-style: italic;
+}
+
+.local-imprint-feedback.is-loading {
+    opacity: 0.6;
+}
+
+/* Option cards. */
+.local-imprint-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.75rem;
+}
+
+.local-imprint-choice {
+    position: relative;
+}
+
+.local-imprint-choice__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.local-imprint-choice__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    height: 100%;
+    margin: 0;
+    padding: 0.875rem;
+    border: 2px solid var(--local-imprint-panel-border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.local-imprint-choice__card:hover {
+    border-color: var(--local-imprint-muted);
+}
+
+.local-imprint-choice__input:checked + .local-imprint-choice__card {
+    border-color: var(--bs-primary, #0f6cbf);
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, 0.15);
+}
+
+.local-imprint-choice__input:focus-visible + .local-imprint-choice__card {
+    outline: 3px solid var(--bs-link-color, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.local-imprint-choice__input:disabled + .local-imprint-choice__card {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.local-imprint-choice__title {
+    font-weight: 600;
+}
+
+.local-imprint-choice__title::before {
+    content: "";
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-right: 0.5rem;
+    border: 2px solid var(--local-imprint-muted);
+    border-radius: 50%;
+    vertical-align: -0.0625rem;
+}
+
+.local-imprint-choice__input:checked + .local-imprint-choice__card .local-imprint-choice__title::before {
+    border: 4px solid var(--bs-primary, #0f6cbf);
+}
+
+.local-imprint-choice__desc {
+    color: var(--local-imprint-muted);
+    font-size: 0.875rem;
+}
+
+/* Small sketches on the option cards. */
+.local-imprint-sketch {
+    position: relative;
+    display: block;
+    height: 4.5rem;
+    margin-bottom: 0.25rem;
+    overflow: hidden;
+    border: 1px solid var(--local-imprint-panel-border);
+    border-radius: 0.25rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.local-imprint-sketch__nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.5rem;
+    background: #c4c9cf;
+}
+
+.local-imprint-sketch__content {
+    position: absolute;
+    top: 0.875rem;
+    left: 0.75rem;
+    right: 0.75rem;
+}
+
+.local-imprint-sketch__content i {
+    display: block;
+    height: 0.3rem;
+    margin-bottom: 0.3rem;
+    border-radius: 2px;
+    background: #dde1e5;
+}
+
+.local-imprint-sketch__content i:nth-child(2) {
+    width: 80%;
+}
+
+.local-imprint-sketch__content i:nth-child(3) {
+    width: 60%;
+}
+
+.local-imprint-sketch__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.875rem;
+    background: var(--bs-primary, #0f6cbf);
+    opacity: 0.85;
+}
+
+.local-imprint-sketch__bar b {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.3rem;
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: 2px;
+    background: #fff;
+}
+
+.local-imprint-sketch--pos-inline .local-imprint-sketch__bar {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: auto;
+    top: 2.75rem;
+    height: 0.625rem;
+    opacity: 0.6;
+}
+
+.local-imprint-sketch--pos-inline .local-imprint-sketch__bar b {
+    top: 0.2rem;
+}
+
+.local-imprint-sketch--vis-always .local-imprint-sketch__bar {
+    height: 1.5rem;
+}
+
+.local-imprint-sketch--vis-collapsible .local-imprint-sketch__bar::after {
+    content: "";
+    position: absolute;
+    right: 0.5rem;
+    top: 0.2rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid #fff;
+    border-width: 2px 2px 0 0;
+    transform: rotate(-45deg);
+}
+
+.local-imprint-sketch--vis-hover .local-imprint-sketch__bar::after {
+    content: "";
+    position: absolute;
+    right: 0.75rem;
+    top: -0.35rem;
+    width: 0;
+    height: 0;
+    border-left: 0.45rem solid #1d2125;
+    border-top: 0.25rem solid transparent;
+    border-bottom: 0.25rem solid transparent;
+    transform: rotate(-60deg);
+    filter: drop-shadow(0 0 1px #fff);
+}
+
+/* CSS editor. */
+textarea[data-local-imprint-css] {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.875rem;
+    tab-size: 4;
+}

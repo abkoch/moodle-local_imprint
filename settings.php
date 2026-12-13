@@ -19,87 +19,197 @@
  *
  * @package     local_imprint
  * @category    admin
- * @copyright   2023-24 Andreas Koch
+ * @copyright   2023-26 Andreas Koch
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-if (!class_exists('local_imprint_admin_setting_configtext')) {
-    /**
-     * Class for URL syntax check
-     */
-    class local_imprint_admin_setting_configtext extends admin_setting_configtext {
-        /**
-         * Function for validation of URLs
-         */
-        public function validate($data) {
-            $return = parent::validate($data);
-            if ($return === true) {
-                return true;
-            }
-            return get_string('link_error', 'local_imprint');
-        }
-    }
-}
-
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('local_imprint_settings', new lang_string('pluginname', 'local_imprint'));
-    $ADMIN->add('localplugins', $settings);
+    $settings = new \local_imprint\admin\settingspage_tabs(
+        'local_imprint_settings',
+        new \core\lang_string('pluginname', 'local_imprint')
+    );
 
     if ($ADMIN->fulltree) {
-        $setting = new admin_setting_configselect('local_imprint/enabled', get_string('enabled', 'local_imprint'), '', 'yes',
-                    ['yes' => get_string('yes', 'local_imprint'), 'no' => get_string('no', 'local_imprint')]);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        // Tab "Overview": legal notice, switch, status, preview.
+        $tab = new admin_settingpage('local_imprint_overview', new \core\lang_string('tab_overview', 'local_imprint'));
 
-        $setting = new local_imprint_admin_setting_configtext('local_imprint/link1', get_string('link1', 'local_imprint'),
-                    get_string('link1_descr', 'local_imprint'), '', PARAM_URL);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $tab->add(new admin_setting_heading(
+            'local_imprint_overview_notice',
+            '',
+            \core\output\html_writer::div(
+                get_string('disclaimer', 'local_imprint'),
+                'alert alert-warning local-imprint-disclaimer',
+                ['role' => 'note']
+            )
+        ));
 
-        $setting = new local_imprint_admin_setting_configtext('local_imprint/link2', get_string('link2', 'local_imprint'),
-                    get_string('link2_descr', 'local_imprint'), '', PARAM_URL);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $tab->add(new \local_imprint\admin\setting_switch(
+            'local_imprint/enabled',
+            new \core\lang_string('enabled', 'local_imprint'),
+            new \core\lang_string('enabled_desc', 'local_imprint'),
+            1,
+            get_string('enabled_on', 'local_imprint'),
+            get_string('enabled_off', 'local_imprint')
+        ));
 
-        $setting = new admin_setting_configtextarea('local_imprint/publisher', get_string('publisher', 'local_imprint'), '', '',
-                    PARAM_TEXT);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $tab->add(new \local_imprint\admin\setting_status(
+            'local_imprint_status',
+            new \core\lang_string('status_heading', 'local_imprint')
+        ));
 
-        $setting = new admin_setting_configtextarea('local_imprint/vidsp', get_string('vidsp', 'local_imprint'), '', '',
-                    PARAM_TEXT);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $tab->add(new \local_imprint\admin\setting_preview(
+            'local_imprint_preview',
+            new \core\lang_string('preview_heading', 'local_imprint'),
+            new \core\lang_string('preview_desc', 'local_imprint')
+        ));
 
-        $setting = new admin_setting_configtextarea('local_imprint/dpo', get_string('dpo', 'local_imprint'), '', '',
-                    PARAM_TEXT);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $settings->add($tab);
 
-        $setting = new admin_setting_configtextarea('local_imprint/css', get_string('css', 'local_imprint'),
-                                                    get_string('css_descr', 'local_imprint'),
-                                                    "position: fixed;\n" .
-                                                    "bottom: 0px;\n" .
-                                                    "left: 0px;\n" .
-                                                    "right: 0px;\n" .
-                                                    "background-color: rgba(255, 255, 255, 1.0);\n" .
-                                                    "text-align: center;\n" .
-                                                    "padding: 10px;\n" .
-                                                    "margin: 0px;\n" .
-                                                    "font-size: 10px;\n" .
-                                                    "z-index: 99;\n" .
-                                                    "margin-top: 50px;",
-                                                     PARAM_RAW);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        // Tab "Content": the imprint fields with plausibility check.
+        $tab = new admin_settingpage('local_imprint_content', new \core\lang_string('tab_content', 'local_imprint'));
 
-        $setting = new admin_setting_configtextarea('local_imprint/css_mobile', get_string('css_mobile', 'local_imprint'),
-                                                    get_string('css_mobile_descr', 'local_imprint'),
-                                                    "position: relative !important;\n",
-                                                     PARAM_RAW);
-        $setting->set_updatedcallback('theme_reset_all_caches');
-        $settings->add($setting);
+        $tab->add(new admin_setting_heading(
+            'local_imprint_content_notice',
+            '',
+            \core\output\html_writer::div(
+                get_string('disclaimer_content', 'local_imprint'),
+                'alert alert-info local-imprint-disclaimer',
+                ['role' => 'note']
+            )
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_textarea(
+            'local_imprint/publisher',
+            new \core\lang_string('publisher', 'local_imprint'),
+            new \core\lang_string('publisher_desc', 'local_imprint'),
+            '',
+            PARAM_TEXT,
+            60,
+            4
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_textarea(
+            'local_imprint/vidsp',
+            new \core\lang_string('vidsp', 'local_imprint'),
+            new \core\lang_string('vidsp_desc', 'local_imprint'),
+            '',
+            PARAM_TEXT,
+            60,
+            3
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_textarea(
+            'local_imprint/dpo',
+            new \core\lang_string('dpo', 'local_imprint'),
+            new \core\lang_string('dpo_desc', 'local_imprint'),
+            '',
+            PARAM_TEXT,
+            60,
+            3
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_url(
+            'local_imprint/link2',
+            new \core\lang_string('link2', 'local_imprint'),
+            new \core\lang_string('link2_descr', 'local_imprint')
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_url(
+            'local_imprint/link1',
+            new \core\lang_string('link1', 'local_imprint'),
+            new \core\lang_string('link1_descr', 'local_imprint')
+        ));
+
+        $settings->add($tab);
+
+        // Tab "Appearance": position, visibility, excluded page layouts, CSS.
+        $tab = new admin_settingpage('local_imprint_appearance', new \core\lang_string('tab_appearance', 'local_imprint'));
+
+        $tab->add(new \local_imprint\admin\setting_choicecards(
+            'local_imprint/position',
+            new \core\lang_string('position', 'local_imprint'),
+            new \core\lang_string('position_desc', 'local_imprint'),
+            'fixed',
+            [
+                'fixed' => get_string('position_fixed', 'local_imprint'),
+                'inline' => get_string('position_inline', 'local_imprint'),
+            ],
+            [
+                'fixed' => get_string('position_fixed_desc', 'local_imprint'),
+                'inline' => get_string('position_inline_desc', 'local_imprint'),
+            ],
+            'local-imprint-sketch--pos'
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_choicecards(
+            'local_imprint/visibility',
+            new \core\lang_string('visibility', 'local_imprint'),
+            new \core\lang_string('visibility_desc', 'local_imprint'),
+            'always',
+            [
+                'always' => get_string('visibility_always', 'local_imprint'),
+                'collapsible' => get_string('visibility_collapsible', 'local_imprint'),
+                'hover' => get_string('visibility_hover', 'local_imprint'),
+            ],
+            [
+                'always' => get_string('visibility_always_desc', 'local_imprint'),
+                'collapsible' => get_string('visibility_collapsible_desc', 'local_imprint'),
+                'hover' => get_string('visibility_hover_desc', 'local_imprint'),
+            ],
+            'local-imprint-sketch--vis'
+        ));
+
+        $layouts = [];
+        foreach (\local_imprint\output\imprint::LAYOUTS as $layout) {
+            $layouts[$layout] = get_string('layoutoption', 'local_imprint', (object) [
+                'name' => \local_imprint\output\imprint::layout_name($layout),
+                'layout' => $layout,
+            ]);
+        }
+        $tab->add(new admin_setting_configmulticheckbox(
+            'local_imprint/excludelayouts',
+            new \core\lang_string('excludelayouts', 'local_imprint'),
+            new \core\lang_string('excludelayouts_desc', 'local_imprint'),
+            array_fill_keys(\local_imprint\output\imprint::DEFAULT_EXCLUDED_LAYOUTS, 1),
+            $layouts
+        ));
+
+        $tab->add(new \local_imprint\admin\setting_css(
+            'local_imprint/css',
+            new \core\lang_string('css', 'local_imprint'),
+            new \core\lang_string('css_descr', 'local_imprint'),
+            ''
+        ));
+
+        $settings->add($tab);
+
+        // Tab "Settings": behaviour.
+        $tab = new admin_settingpage('local_imprint_behaviour', new \core\lang_string('tab_settings', 'local_imprint'));
+
+        $tab->add(new admin_setting_configcheckbox(
+            'local_imprint/newwindow',
+            new \core\lang_string('newwindow', 'local_imprint'),
+            new \core\lang_string('newwindow_desc', 'local_imprint'),
+            1
+        ));
+
+        $tab->add(new admin_setting_configselect(
+            'local_imprint/country',
+            new \core\lang_string('country', 'local_imprint'),
+            new \core\lang_string('country_desc', 'local_imprint'),
+            'de',
+            [
+                'de' => get_string('country_de', 'local_imprint'),
+                'at' => get_string('country_at', 'local_imprint'),
+                'ch' => get_string('country_ch', 'local_imprint'),
+                'other' => get_string('country_other', 'local_imprint'),
+            ]
+        ));
+
+        $settings->add($tab);
     }
+
+    $ADMIN->add('localplugins', $settings);
 }
